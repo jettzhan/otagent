@@ -16,7 +16,7 @@ otagent bacnet  -H 10.0.0.20 -D 100 analog-input:1/present-value
 otagent s7      -H 10.0.0.30 DB1.DBD0 -t f32
 ```
 
-> **状态**：v1 规范已定稿，实现进行中。完整规范见 [docs/cli-spec.md](docs/cli-spec.md)。
+> **状态**：v1 规范已定稿，参考实现与测试见本仓库。完整规范见 [docs/cli-spec.md](docs/cli-spec.md)。
 
 ---
 
@@ -36,7 +36,13 @@ otagent s7      -H 10.0.0.30 DB1.DBD0 -t f32
 
 ## 安装
 
-从 [Releases](../../releases) 下载对应平台的二进制文件并加入 `PATH`：
+从 [Releases](../../releases) 下载对应平台的二进制文件并加入 `PATH`，或从源码安装：
+
+```bash
+pip install -e ".[dev]"   # Python 3.11+
+```
+
+验证安装：
 
 ```bash
 otagent version
