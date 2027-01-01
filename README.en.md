@@ -74,22 +74,57 @@ Industrial protocol tooling is fragmented, tedious to debug, and hostile to auto
 
 ## Installation
 
+### Option 1: System Packages (Recommended, No Python Required)
+
+Download the latest package for your platform from the [GitHub Releases](https://github.com/jettzhan/otagent/releases) page. Packages bundle the Python runtime and all dependencies, so the `otagent` command works out of the box.
+
+**Debian / Ubuntu (`.deb`)**
+
+```bash
+# Replace VERSION with the release version; arch: amd64 / arm64
+VERSION=0.1.0
+wget "https://github.com/jettzhan/otagent/releases/download/v${VERSION}/otagent_${VERSION}_amd64.deb"
+sudo apt install "./otagent_${VERSION}_amd64.deb"
+```
+
+**RHEL / Fedora / openSUSE (`.rpm`)**
+
+```bash
+# arch: x86_64 / aarch64
+VERSION=0.1.0
+wget "https://github.com/jettzhan/otagent/releases/download/v${VERSION}/otagent-${VERSION}-1.x86_64.rpm"
+sudo dnf install "./otagent-${VERSION}-1.x86_64.rpm"
+# On yum-based systems: sudo yum install ./otagent-${VERSION}-1.x86_64.rpm
+```
+
+**Windows (`.exe` installer / `.zip` portable)**
+
+Download `otagent-<version>-setup-x64.exe` from [Releases](https://github.com/jettzhan/otagent/releases) and run it, or unzip `otagent-<version>-windows-x64.zip` and run directly.
+
+Package layout and uninstall:
+
+- Linux packages install to `/opt/otagent/`, with `/usr/bin/otagent` as a symlink and docs in `/usr/share/doc/otagent/`
+- Uninstall: `sudo apt remove otagent` (Debian/Ubuntu) or `sudo dnf remove otagent` (RHEL/Fedora)
+- glibc requirements: amd64 needs glibc ≥ 2.35 (Ubuntu 22.04+ / Debian 12+ / RHEL 9+); arm64 needs glibc ≥ 2.39 (Ubuntu 24.04+)
+
+### Option 2: pip Installation
+
 Requirements: Python 3.11+.
 
 ```bash
 pip install otagent
 ```
 
-Verify the installation:
-
-```bash
-otagent version
-```
-
 Install from source (for development, run from the repository root):
 
 ```bash
 pip install -e ".[dev]"
+```
+
+### Verify the Installation
+
+```bash
+otagent version
 ```
 
 ---

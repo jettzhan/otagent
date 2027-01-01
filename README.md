@@ -74,22 +74,57 @@ Modbus、OPC UA、S7、BACnet 统一使用 `-H` / `-u` / `-D` / `-t` 短选项�
 
 ## 安装
 
+### 方式一：系统安装包（推荐，无需 Python 环境）
+
+从 [GitHub Releases](https://github.com/jettzhan/otagent/releases) 页面下载对应平台的最新安装包。安装包内置 Python 运行时与全部依赖，安装后直接获得 `otagent` 命令。
+
+**Debian / Ubuntu（`.deb`）**
+
+```bash
+# 按版本替换 VERSION，架构可选 amd64 / arm64
+VERSION=0.1.0
+wget "https://github.com/jettzhan/otagent/releases/download/v${VERSION}/otagent_${VERSION}_amd64.deb"
+sudo apt install "./otagent_${VERSION}_amd64.deb"
+```
+
+**RHEL / Fedora / openSUSE（`.rpm`）**
+
+```bash
+# 架构可选 x86_64 / aarch64
+VERSION=0.1.0
+wget "https://github.com/jettzhan/otagent/releases/download/v${VERSION}/otagent-${VERSION}-1.x86_64.rpm"
+sudo dnf install "./otagent-${VERSION}-1.x86_64.rpm"
+# 使用 yum 的系统：sudo yum install ./otagent-${VERSION}-1.x86_64.rpm
+```
+
+**Windows（`.exe` 安装器 / `.zip` 便携版）**
+
+从 [Releases](https://github.com/jettzhan/otagent/releases) 下载 `otagent-<version>-setup-x64.exe` 运行安装，或下载 `otagent-<version>-windows-x64.zip` 解压后直接使用。
+
+安装布局与卸载：
+
+- Linux 包安装到 `/opt/otagent/`，`/usr/bin/otagent` 为符号链接，文档位于 `/usr/share/doc/otagent/`
+- 卸载：`sudo apt remove otagent`（Debian/Ubuntu）或 `sudo dnf remove otagent`（RHEL/Fedora）
+- glibc 要求：amd64 需 glibc ≥ 2.35（Ubuntu 22.04+ / Debian 12+ / RHEL 9+）；arm64 需 glibc ≥ 2.39（Ubuntu 24.04+）
+
+### 方式二：pip 安装
+
 环境要求：Python 3.11+。
 
 ```bash
 pip install otagent
 ```
 
-验证安装：
-
-```bash
-otagent version
-```
-
 从源码安装（开发用，在仓库根目录执行）：
 
 ```bash
 pip install -e ".[dev]"
+```
+
+### 验证安装
+
+```bash
+otagent version
 ```
 
 ---
