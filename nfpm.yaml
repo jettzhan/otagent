@@ -1,0 +1,38 @@
+# Package definition for .deb (apt) and .rpm (dnf/yum) built from the
+# PyInstaller onedir bundle in dist/otagent/.
+#
+# Environment:
+#   VERSION  package version without leading "v" (e.g. 0.1.0)
+#   ARCH     Go-style arch: amd64 or arm64
+#
+# Example:
+#   VERSION=0.1.0 ARCH=amd64 nfpm package --config nfpm.yaml \
+#     --packager deb --target dist/otagent_0.1.0_amd64.deb
+
+name: otagent
+arch: ${ARCH}
+platform: linux
+version: ${VERSION}
+release: "1"
+section: utils
+priority: optional
+maintainer: otagent contributors <noodzhan@163.com>
+vendor: otagent
+license: Apache-2.0
+description: |
+  Agent-friendly CLI for industrial protocols (Modbus, OPC UA, BACnet, S7).
+  Unified command model with stable JSON output, read-only by default,
+  a built-in MCP server, and shell completion.
+  Includes an embedded Python runtime; no system Python is required.
+
+contents:
+  - src: ./dist/otagent
+    dst: /opt/otagent
+    type: tree
+  - src: /opt/otagent/otagent
+    dst: /usr/bin/otagent
+    type: symlink
+  - src: ./LICENSE
+    dst: /usr/share/doc/otagent/LICENSE
+  - src: ./README.md
+    dst: /usr/share/doc/otagent/README.md

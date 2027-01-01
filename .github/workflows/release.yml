@@ -1,0 +1,144 @@
+name: Release Packages
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  PYTHON_VERSION: "3.11"
+  PYINSTALLER_VERSION: "6.22.3"
+
+jobs:
+  linux:
+    name: Linux packages (${{ matrix.goarch }})
+    runs-on: ${{ matrix.runner }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: ubuntu-22.04
+            goarch: amd64
+            deb_arch: amd64
+            rpm_arch: x86_64
+          - runner: ubuntu-24.04-arm
+            goarch: arm64
+            deb_arch: arm64
+            rpm_arch: aarch64
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+
+      - uses: actions/setup-go@v5
+        with:
+          go-version: stable
+          cache: false
+
+      - name: Install build tools
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -e . "pyinstaller==${PYINSTALLER_VERSION}"
+          go install github.com/goreleaser/nfpm/v2/cmd/nfpm@v2.43.0
+          echo "$(go env GOPATH)/bin" >> "$GITHUB_PATH"
+
+      - name: Resolve version
+        run: echo "VERSION=$(python -c 'import otagent; print(otagent.__version__)')" >> "$GITHUB_ENV"
+
+      - name: Build standalone bundle
+        run: pyinstaller --noconfirm --clean packaging/otagent.spec
+
+      - name: Smoke test frozen binary
+        run: |
+          ./dist/otagent/otagent version
+          ./dist/otagent/otagent schema modbus.read >/dev/null
+
+      - name: Build .deb and .rpm
+        run: |
+          VERSION="${VERSION}" ARCH="${{ matrix.goarch }}" \
+            nfpm package --config nfpm.yaml --packager deb \
+            --target "dist/otagent_${VERSION}_${{ matrix.deb_arch }}.deb"
+          VERSION="${VERSION}" ARCH="${{ matrix.goarch }}" \
+            nfpm package --config nfpm.yaml --packager rpm \
+            --target "dist/otagent-${VERSION}-1.${{ matrix.rpm_arch }}.rpm"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: linux-${{ matrix.goarch }}
+          path: |
+            dist/*.deb
+            dist/*.rpm
+
+  windows:
+    name: Windows packages (x64)
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+
+      - name: Install build tools
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -e . "pyinstaller==${{ env.PYINSTALLER_VERSION }}"
+
+      - name: Resolve version
+        shell: pwsh
+        run: |
+          $version = python -c "import otagent; print(otagent.__version__)"
+          "VERSION=$version" >> $env:GITHUB_ENV
+
+      - name: Build standalone bundle
+        run: pyinstaller --noconfirm --clean packaging/otagent.spec
+
+      - name: Smoke test frozen binary
+        shell: pwsh
+        run: |
+          .\dist\otagent\otagent.exe version
+          .\dist\otagent\otagent.exe schema modbus.read | Out-Null
+
+      - name: Create portable zip
+        shell: pwsh
+        run: |
+          $out = "dist\otagent-$env:VERSION-windows-x64.zip"
+          Compress-Archive -Path dist\otagent -DestinationPath $out -Force
+
+      - name: Build installer
+        shell: pwsh
+        run: |
+          choco install innosetup --no-progress -y
+          $iscc = "C:\Program Files (x86)\Inno Setup 6\ISCC.exe"
+          if (-not (Test-Path $iscc)) { $iscc = "iscc" }
+          & $iscc "/DAppVersion=$env:VERSION" "packaging\windows\otagent.iss"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows-x64
+          path: |
+            dist/*setup-x64.exe
+            dist/*windows-x64.zip
+
+  release:
+    name: Publish GitHub Release
+    needs: [linux, windows]
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-22.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: artifacts
+          merge-multiple: true
+
+      - uses: softprops/action-gh-release@v2
+        with:
+          files: artifacts/*

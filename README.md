@@ -1,5 +1,7 @@
 # otagent
 
+**简体中文** | [English](README.en.md)
+
 **面向 AI agent 的工业协议 CLI。** 一套统一命令模型覆盖 Modbus、OPC UA、BACnet 与 S7：稳定 JSON 输出、默认只读、内置 MCP Server —— 为 AI agent 设计，工程师也能直接在终端使用。
 
 > **名称**：`otagent` = **OT**（Operational Technology，运营技术）+ **agent**：工业现场协议与 AI agent 之间的那一层代理。
@@ -7,7 +9,11 @@
 ![protocols](https://img.shields.io/badge/protocols-Modbus%20%C2%B7%20OPC%20UA%20%C2%B7%20BACnet%20%C2%B7%20S7-blue)
 ![output](https://img.shields.io/badge/output-versioned%20JSON%20contract-informational)
 ![safety](https://img.shields.io/badge/safety-read--only%20by%20default-success)
+![mcp](https://img.shields.io/badge/MCP-stdio-blueviolet)
+![python](https://img.shields.io/badge/python-3.11%2B-blue)
 ![license](https://img.shields.io/badge/license-Apache--2.0-blue)
+
+[使用指南](docs/guide.md) · [CLI 规范](docs/cli-spec.md) · [演示](docs/demo/)
 
 ```bash
 otagent modbus -H 10.0.0.5 -U 1 hr:0 -n 2
@@ -30,9 +36,31 @@ Modbus、OPC UA、S7、BACnet 统一使用 `-H` / `-u` / `-D` / `-t` 短选项�
 
 ---
 
+## 目录
+
+- [设计动机与原则](#设计动机与原则)
+- [安装](#安装)
+- [快速开始](#快速开始)
+- [能力矩阵](#能力矩阵)
+- [读取（read）](#读取read)
+- [写入（write）：显式授权](#写入write显式授权)
+- [probe / browse / discover / watch](#probe--browse--discover--watch)
+- [Agent 集成](#agent-集成)
+- [Profiles：命名目标](#profiles命名目标)
+- [Shell 补全（Tab completion）](#shell-补全tab-completion)
+- [快捷写法（Shorthand syntax）](#快捷写法shorthand-syntax)
+- [连接参数与默认值](#连接参数与默认值)
+- [文档](#文档)
+- [开发](#开发)
+- [贡献](#贡献)
+- [安全与免责声明](#安全与免责声明)
+- [许可证](#许可证)
+
+---
+
 ## 设计动机与原则
 
-工业协议工具碎片化、调试繁琐、不利于自动化。otagent 围绕三条主线设计，并兼顾安全与可移植性：
+工业协议工具碎片化、调试繁琐、不利于自动化。otagent 围绕以下原则设计：
 
 | 目标 | 做法 |
 |---|---|
@@ -40,22 +68,28 @@ Modbus、OPC UA、S7、BACnet 统一使用 `-H` / `-u` / `-D` / `-t` 短选项�
 | **快速调试**<br>Fast debugging | 合理默认值、显式寻址、可读文本输出、短选项与 Tab 补全 |
 | **Agent 集成**<br>Agent integration | 版本化 JSON 输出契约（`schema_version`）、`otagent schema` 命令自省、内置 MCP Server（stdio）、稳定错误码与退出码 |
 | **默认只读**<br>Read-only by default | 写操作需 `--allow-write`，未授权在联网前拒绝；支持 `--dry-run`、`--verify` |
-| **跨平台**<br>Cross-platform | 单一二进制，无图形依赖，适用于服务器、容器与 CI |
+| **跨平台**<br>Cross-platform | 纯 Python 实现，无图形依赖，适用于服务器、容器与 CI |
 
 ---
 
 ## 安装
 
-从 [Releases](../../releases) 下载对应平台的二进制文件并加入 `PATH`，或从源码安装：
+环境要求：Python 3.11+。
 
 ```bash
-pip install -e ".[dev]"   # Python 3.11+
+pip install otagent
 ```
 
 验证安装：
 
 ```bash
 otagent version
+```
+
+从源码安装（开发用，在仓库根目录执行）：
+
+```bash
+pip install -e ".[dev]"
 ```
 
 ---
@@ -212,6 +246,11 @@ otagent opcua discover -u opc.tcp://10.0.0.5:4840
 # 有界监视：--count 与 --duration 至少提供一个
 otagent modbus watch -H 10.0.0.5 hr:0 -n 1 --interval 1s --count 5 --format ndjson
 otagent opcua watch -u opc.tcp://10.0.0.5:4840 "ns=2;s=Temp" --duration 10s --format ndjson
+
+# 调用方法（OPC UA）：--arg 为 {"type":"<类型名>","value":<值>}
+otagent opcua call -u opc.tcp://10.0.0.5:4840 --allow-write \
+  --object "ns=2;i=1001" --method "ns=2;i=1002" \
+  --arg '{"type":"Int32","value":2}' --arg '{"type":"Int32","value":3}'
 ```
 
 ---
@@ -418,7 +457,10 @@ live = true
 | `--timeout <duration>` | `5s` | 整条命令总超时 |
 | `--retries <n>` | `0` | 仅只读动词接受 |
 | `--debug` | 关 | 诊断信息输出到 stderr |
+| `--pretty` | 关 | 仅 `json` / `ndjson`：缩进美化，默认紧凑 |
 | `--help` / `--version` | – | 面向人类；机器可读定义请使用 `otagent schema` |
+
+> 当前 OPC UA 实现仅支持 `--security none`（含匿名与用户名密码认证）；需要证书的安全策略会返回 `UNSUPPORTED`。
 
 ---
 
@@ -429,11 +471,27 @@ live = true
 - `otagent --help`、`otagent schema`
 - 演示：[CLI 四协议读写](docs/demo/otagent-demo.gif) · [Claude Code × MCP](docs/demo/claude-code-mcp.gif) · [实测记录](docs/demo/claude-code-mcp.md)
 
+## 开发
+
+```bash
+pip install -e ".[dev]"
+pytest
+```
+
 ## 贡献
+
+欢迎提交 Issue 与 Pull Request。
 
 - 提交 Issue 前请先查阅规范与 `otagent schema` 输出
 - 新增协议或动词不得改变现有动词、输出信封与错误码，仅允许兼容性增量
 - 破坏性变更必须提升 `schema_version`
+- 提交前请确保测试通过，并为新增行为补充测试
+
+## 安全与免责声明
+
+otagent 面向工业现场设备，写操作可能直接影响物理设备与生产过程。请始终先在测试环境或 `--dry-run` 下验证命令，并确保已获得相应操作授权；作者与贡献者不对因使用本工具造成的任何损失承担责任。
+
+如发现安全问题，请不要公开提交 Issue，请通过仓库的私密渠道联系维护者。
 
 ## 许可证
 
