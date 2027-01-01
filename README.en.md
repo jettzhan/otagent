@@ -19,7 +19,7 @@ otagent bacnet  -H 10.0.0.20 -D 100 analog-input:1/present-value
 otagent s7      -H 10.0.0.30 DB1.DBD0 -t f32
 ```
 
-![otagent demo: CLI four-protocol read/write + Claude Code MCP](docs/demo/demo.gif)
+![otagent demo: Claude Code MCP + CLI four-protocol read/write](docs/demo/demo.gif)
 
 ## Installation
 
