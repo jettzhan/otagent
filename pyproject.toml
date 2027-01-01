@@ -9,7 +9,7 @@ description = "Agent-friendly CLI for industrial protocols (Modbus, OPC UA, BACn
 readme = "README.md"
 requires-python = ">=3.11"
 license = { text = "Apache-2.0" }
-authors = [{ name = "otagent contributors" }]
+authors = [{ name = "noodzhan@163.com" }]
 dependencies = [
   "click>=8.1",
   "pymodbus==3.0.0",

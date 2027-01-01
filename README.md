@@ -16,7 +16,17 @@ otagent bacnet  -H 10.0.0.20 -D 100 analog-input:1/present-value
 otagent s7      -H 10.0.0.30 DB1.DBD0 -t f32
 ```
 
-> **状态**：v1 规范已定稿，参考实现与测试见本仓库。完整规范见 [docs/cli-spec.md](docs/cli-spec.md)。
+### 演示
+
+**CLI：四协议读写（短命令直连本地模拟设备）**
+
+![otagent demo](docs/demo/otagent-demo.gif)
+
+Modbus、OPC UA、S7、BACnet 统一使用 `-H` / `-u` / `-D` / `-t` 短选项；写入默认被拒绝，需 `--allow-write`，并支持 `--dry-run` 与 `--verify`。
+
+**Claude Code × otagent MCP：自然语言 → 工具选择 → 跨协议读写 → 独立核验**
+
+![Claude Code MCP demo](docs/demo/claude-code-mcp.gif)
 
 ---
 
@@ -414,8 +424,10 @@ live = true
 
 ## 文档
 
+- [使用指南（通俗版）](docs/guide.md) — 5 分钟上手、四协议速查、常用任务、常见坑、AI/MCP 接入
 - [CLI 规范 v1](docs/cli-spec.md) — 命令语法、输出契约、错误模型、安全模型、MCP、补全
 - `otagent --help`、`otagent schema`
+- 演示：[CLI 四协议读写](docs/demo/otagent-demo.gif) · [Claude Code × MCP](docs/demo/claude-code-mcp.gif) · [实测记录](docs/demo/claude-code-mcp.md)
 
 ## 贡献
 
