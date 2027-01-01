@@ -20,8 +20,7 @@ otagent s7      -H 10.0.0.30 DB1.DBD0 -t f32
 ```
 
 <p align="center">
-  <img src="docs/demo/otagent-demo.gif" alt="CLI 四协议读写" width="48%">
-  <img src="docs/demo/claude-code-mcp.gif" alt="Claude Code × otagent MCP" width="48%">
+  <img src="docs/demo/demo.gif" alt="otagent 演示：CLI 四协议读写 + Claude Code MCP" width="68%">
 </p>
 
 ## 安装

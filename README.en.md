@@ -20,8 +20,7 @@ otagent s7      -H 10.0.0.30 DB1.DBD0 -t f32
 ```
 
 <p align="center">
-  <img src="docs/demo/otagent-demo.gif" alt="CLI four-protocol read/write" width="48%">
-  <img src="docs/demo/claude-code-mcp.gif" alt="Claude Code × otagent MCP" width="48%">
+  <img src="docs/demo/demo.gif" alt="otagent demo: CLI four-protocol read/write + Claude Code MCP" width="68%">
 </p>
 
 ## Installation
